@@ -348,20 +348,20 @@ This produces overlapping segments (same time range, different files) which the 
 
 Completion of FR-19, FR-21, and FR-23 constitutes a finished v2.0.0 release.
 
-| Feature | Description                                      | Dependency                                                     | Priority |
-| ------- | ------------------------------------------------ | -------------------------------------------------------------- | -------- |
-| FR-19   | AFK detection via `ActivityProvider`             | Replace stub with real implementation (keyboard/mouse events). | High     |
+| Feature | Description                                        | Dependency                                                     | Priority |
+| ------- | -------------------------------------------------- | -------------------------------------------------------------- | -------- |
+| FR-19   | AFK detection via `ActivityProvider`               | Replace stub with real implementation (keyboard/mouse events). | High     |
 | FR-21   | Multi-session aggregation ("this week", "project") | `MetricsEngine` extension for cross-session queries.           | High     |
-| FR-23   | Files-modified vs. files-viewed distinction      | `onDidSaveTextDocument` integration in `ActivityTracker`.      | High     |
+| FR-23   | Files-modified vs. files-viewed distinction        | `onDidSaveTextDocument` integration in `ActivityTracker`.      | High     |
 
 ---
 
 ### Backlog (Undetermined Future Release)
 
-| Feature | Description                                        | Notes                                                            |
-| ------- | -------------------------------------------------- | ---------------------------------------------------------------- |
-| FR-20   | Export session data (JSON/CSV)                      | Low priority. `ReportGenerator` extension.                       |
-| FR-18   | Session timeline visualization (graphical webview)  | ASCII version already shipped in v1. Webview deferred.           |
+| Feature | Description                                        | Notes                                                                                               |
+| ------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| FR-20   | Export session data (JSON/CSV)                     | Low priority. `ReportGenerator` extension.                                                          |
+| FR-18   | Session timeline visualization (graphical webview) | ASCII version already shipped in v1. Webview deferred.                                              |
 | —       | SQLite storage backend                             | New `SqliteStorageProvider` behind existing interface. Not needed until session volume warrants it. |
 
 ---
