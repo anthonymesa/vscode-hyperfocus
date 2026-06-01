@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Background circle -->
+  <circle cx="64" cy="64" r="60" fill="#1e1e2e"/>
+  <!-- Focus ring -->
+  <circle cx="64" cy="64" r="50" fill="none" stroke="#89b4fa" stroke-width="4"/>
+  <!-- Inner focus ring -->
+  <circle cx="64" cy="64" r="36" fill="none" stroke="#89b4fa" stroke-width="2" opacity="0.6"/>
+  <!-- Clock hour hand -->
+  <line x1="64" y1="64" x2="64" y2="34" stroke="#cdd6f4" stroke-width="4" stroke-linecap="round"/>
+  <!-- Clock minute hand -->
+  <line x1="64" y1="64" x2="84" y2="54" stroke="#cdd6f4" stroke-width="3" stroke-linecap="round"/>
+  <!-- Center dot -->
+  <circle cx="64" cy="64" r="4" fill="#f38ba8"/>
+  <!-- Focus crosshair marks -->
+  <line x1="64" y1="8" x2="64" y2="18" stroke="#89b4fa" stroke-width="3" stroke-linecap="round"/>
+  <line x1="64" y1="110" x2="64" y2="120" stroke="#89b4fa" stroke-width="3" stroke-linecap="round"/>
+  <line x1="8" y1="64" x2="18" y2="64" stroke="#89b4fa" stroke-width="3" stroke-linecap="round"/>
+  <line x1="110" y1="64" x2="120" y2="64" stroke="#89b4fa" stroke-width="3" stroke-linecap="round"/>
+</svg>

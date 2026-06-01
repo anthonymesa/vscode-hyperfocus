@@ -1,0 +1,92 @@
+{
+        "name": "vscode-hyperfocus-tracker",
+        "displayName": "HyperFocus Tracker",
+        "description": "Track granular file-level development time during coding sessions.",
+        "version": "1.0.1",
+        "publisher": "zrkz",
+        "license": "MIT",
+        "icon": "images/icon.png",
+        "repository": {
+                "type": "git",
+                "url": "https://github.com/zrkz/vscode-hyperfocus-tracker"
+        },
+        "keywords": [
+                "time-tracking",
+                "productivity",
+                "focus",
+                "adhd",
+                "developer-tools"
+        ],
+        "engines": {
+                "vscode": "^1.85.0"
+        },
+        "categories": [
+                "Other"
+        ],
+        "activationEvents": [
+                "onStartupFinished"
+        ],
+        "main": "./dist/extension.js",
+        "contributes": {
+                "commands": [
+                        {
+                                "command": "hyperfocus.createSession",
+                                "title": "HyperFocus: Create Session"
+                        },
+                        {
+                                "command": "hyperfocus.pauseSession",
+                                "title": "HyperFocus: Pause Session"
+                        },
+                        {
+                                "command": "hyperfocus.resumeSession",
+                                "title": "HyperFocus: Resume Session"
+                        },
+                        {
+                                "command": "hyperfocus.endSession",
+                                "title": "HyperFocus: End Session"
+                        },
+                        {
+                                "command": "hyperfocus.showReport",
+                                "title": "HyperFocus: Show Session Report"
+                        },
+                        {
+                                "command": "hyperfocus.listSessions",
+                                "title": "HyperFocus: List Sessions"
+                        }
+                ],
+                "configuration": {
+                        "title": "HyperFocus Tracker",
+                        "properties": {
+                                "hyperfocus.minSegmentDuration": {
+                                        "type": "number",
+                                        "default": 5000,
+                                        "description": "Minimum segment duration in milliseconds. Segments shorter than this are discarded."
+                                },
+                                "hyperfocus.storagePath": {
+                                        "type": "string",
+                                        "default": ".hyperfocus",
+                                        "description": "Workspace-relative directory for session data files."
+                                }
+                        }
+                }
+        },
+        "scripts": {
+                "build": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
+                "watch": "npm run build -- --watch --sourcemap",
+                "lint": "eslint src/ --ext .ts",
+                "format": "prettier --write \"src/**/*.ts\"",
+                "test": "vitest run",
+                "package": "vsce package --no-dependencies"
+        },
+        "devDependencies": {
+                "@types/node": "^20.19.41",
+                "@types/vscode": "^1.85.0",
+                "@typescript-eslint/eslint-plugin": "^7.0.0",
+                "@typescript-eslint/parser": "^7.0.0",
+                "esbuild": "^0.20.0",
+                "eslint": "^8.56.0",
+                "prettier": "^3.2.0",
+                "typescript": "^5.3.0",
+                "vitest": "^1.2.0"
+        }
+}

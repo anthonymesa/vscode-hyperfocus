@@ -1,0 +1,16 @@
+.vscode/**
+src/**
+test/**
+node_modules/**
+.gitignore
+.eslintrc.json
+.prettierrc
+tsconfig.json
+vitest.config.ts
+flake.nix
+flake.lock
+DEVELOPMENT.md
+PLAN.md
+**/*.map
+.hyperfocus/**
+.github/**

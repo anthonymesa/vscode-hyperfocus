@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.hyperfocus/
+*.vsix
+flake.lock
