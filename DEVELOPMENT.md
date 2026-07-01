@@ -354,6 +354,55 @@ Completion of FR-19, FR-21, and FR-23 constitutes a finished v2.0.0 release.
 | FR-21   | Multi-session aggregation ("this week", "project") | `MetricsEngine` extension for cross-session queries.           | High     |
 | FR-23   | Files-modified vs. files-viewed distinction        | `onDidSaveTextDocument` integration in `ActivityTracker`.      | High     |
 
+#### FR-19 Implementation Plan — AFK Detection (Option B: Proactive Idle Timer)
+
+**Design:** Replace `StubActivityProvider` with an event-driven `EventActivityProvider` that tracks last-activity timestamps from VS Code input signals. A periodic idle-check timer in `ActivityTracker` proactively closes all open segments when idle threshold is exceeded, re-opening them when activity resumes. This produces accurate idle gaps even when the editor layout doesn't change.
+
+**Phase A — ActivityProvider Expansion**
+
+| Step | Description                                                                                                                                                                                                                                                             | Files                     |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| A.1  | Expand `ActivityProvider` interface: add `start(): void`, `getLastActivityTime(): number`, extend `vscode.Disposable`. Keep `isUserActive()` with new semantics (`now - lastActivityTime < idleThreshold`).                                                             | `src/ActivityProvider.ts` |
+| A.2  | Implement `EventActivityProvider` — subscribe to `onDidChangeTextEditorSelection`, `onDidChangeTextDocument`, `onDidSaveTextDocument`, `onDidChangeTextEditorVisibleRanges`. Each signal updates `lastActivityTime = Date.now()`. Accepts `idleTimeout` in constructor. | `src/ActivityProvider.ts` |
+| A.3  | Update `StubActivityProvider` to satisfy new interface — no-op `start()`/`dispose()`, `getLastActivityTime()` always returns `Date.now()`.                                                                                                                              | `src/ActivityProvider.ts` |
+
+**Phase B — ActivityTracker Idle Integration**
+
+| Step | Description                                                                                                                                                                                                                                           | Files                    |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| B.1  | Add idle-check timer (10s interval) to `ActivityTracker`. On tick: if `activityProvider.isUserActive() === false` and segments are open, close all segments with `endTime = activityProvider.getLastActivityTime()`. Set `idleSuspended = true`.      | `src/ActivityTracker.ts` |
+| B.2  | Add activity resumption — when idle timer fires, `idleSuspended === true`, but `isUserActive()` returns true: re-open segments for all visible editors, clear flag.                                                                                   | `src/ActivityTracker.ts` |
+| B.3  | Refactor `closeSegmentForPath(filePath, endTime?)` — accept optional `endTime` parameter (defaults to `Date.now()`). When closing due to idle, pass `lastActivityTime` so the segment end is the last proven activity moment, not current wall clock. | `src/ActivityTracker.ts` |
+
+**Phase C — Configuration** _(parallel with Phase B)_
+
+| Step | Description                                                                                                                                                                                                          | Files          |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| C.1  | Add `hyperfocus.idleTimeout` config property — type: number, default: `120000` (2 minutes). Description: "Idle timeout in milliseconds. Segments are closed after this duration of inactivity. Set to 0 to disable." | `package.json` |
+
+**Phase D — Wiring**
+
+| Step | Description                                                                                                                                                                                                               | Files              |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| D.1  | Update `extension.ts` — read `idleTimeout` from config. If `> 0`: instantiate `EventActivityProvider(idleTimeout)`, call `.start()`, push to subscriptions. If `0`: use `StubActivityProvider` (disables idle detection). | `src/extension.ts` |
+
+**Phase E — Tests**
+
+| Step | Description                                                                                                                                                                                       | Files                                |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| E.1  | New test file for `EventActivityProvider` — signals update `lastActivityTime`; `isUserActive()` returns false after timeout; disposal unsubscribes.                                               | `test/unit/ActivityProvider.test.ts` |
+| E.2  | Expand ActivityTracker tests — idle timer closes segments with truncated end; activity resumption re-opens segments; no double-close when already idle; interaction with window blur during idle. | `test/unit/ActivityTracker.test.ts`  |
+
+**Key Decisions:**
+
+- **Idle check interval:** 10 seconds — responsive without excessive overhead.
+- **Default timeout:** 120,000ms (2 minutes) — matches common developer AFK expectations.
+- **Segment truncation:** On idle-close, `segment.end = lastActivityTime` (not `Date.now()`), so idle gap is excluded from tracked time.
+- **On resume:** New segments start at `Date.now()` (the moment of resumed activity), not retroactively.
+- **Disable option:** `hyperfocus.idleTimeout: 0` reverts to stub behavior (no idle detection).
+- **Terminal signals deferred:** `onDidWriteTerminalData` is a proposed (unstable) API — omitted from v2.0.0, candidate for future enhancement.
+- **StubActivityProvider preserved:** Backward-compatible for testing and opt-out users.
+
 ---
 
 ### Backlog (Undetermined Future Release)
